@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Fabric Shop Tracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fabric Tracker">
+<meta name="theme-color" content="#f1f3ed">
+<title>Fabric Shop Tracker</title>
+<style>
+:root{--bg:#f1f3ed;--surface:#fffdf7;--ink:#243b32;--muted:#77847a;--line:#dce4d9;--blue:#426b59;--blue2:#315343;--soft:#e5eee5;--green:#557b62;--red:#b96f5d;--amber:#b58b50;--shadow:0 8px 28px rgba(36,59,50,.09)}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%}body{margin:0 auto;max-width:760px;min-height:100vh;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Ethiopic",Arial,sans-serif;font-size:15px;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}header{position:sticky;top:0;z-index:20;background:rgba(255,250,241,.96);backdrop-filter:blur(14px);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#315343,#b97863);display:grid;place-items:center;color:white;font-size:22px;box-shadow:0 5px 13px #31534333}.brand h1{font-size:17px;line-height:1.2;margin:0;font-weight:800}.brand small{display:block;color:var(--muted);font-size:12px;margin-top:3px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.header-actions{display:flex;align-items:center;gap:8px}.lang{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 11px;font-weight:700;font-size:13px}
+main{padding:17px 14px 25px}.page{display:none;animation:appear .18s ease}.page.active{display:block}@keyframes appear{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:4px 2px 15px}.page-head h2{font-size:22px;margin:0;font-weight:850;letter-spacing:-.4px}.page-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:19px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}.card h3{margin:0 0 14px;font-size:16px;font-weight:800}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:13px}.metric{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:var(--shadow);min-width:0}.metric .ico{font-size:19px}.metric .lbl{color:var(--muted);font-size:12px;margin:8px 0 5px}.metric strong{display:block;font-size:clamp(16px,4vw,21px);overflow-wrap:anywhere}.metric.blue{border-top:3px solid #bd7543}.metric.green{border-top:3px solid #789267}.metric.red{border-top:3px solid #c56a53}.metric.amber{border-top:3px solid #e4b94d}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{margin-bottom:12px;min-width:0}.field label{display:block;color:#66776c;font-size:12px;font-weight:750;margin:0 0 6px}.field input,.field select,.field textarea{width:100%;min-height:47px;border:1px solid #dce4d9;border-radius:12px;background:var(--surface);color:var(--ink);padding:11px 12px;outline:none;font-size:16px}.field textarea{min-height:72px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:#789784;box-shadow:0 0 0 3px #7897841c;background:var(--surface)}.field input[readonly]{background:#edf1e9;color:#52665a}
+.btn{border:0;border-radius:13px;padding:13px 15px;font-weight:800;min-height:46px}.primary{background:var(--blue);color:#fffdf7;box-shadow:0 5px 13px #3153432c}.primary:active{background:var(--blue2)}.secondary{background:var(--soft);color:var(--blue)}.danger{background:#f6e8e2;color:var(--red)}.success{background:#e5eee5;color:var(--green)}.full{width:100%}.small{min-height:36px;padding:8px 11px;font-size:13px;border-radius:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+.fabric-list,.record-list{display:grid;gap:9px}.fabric-item,.record{border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--surface)}.fabric-item .name{font-weight:800;font-size:15px}.price{font-weight:850;color:var(--blue);font-size:17px;white-space:nowrap}.actions{display:flex;gap:7px;margin-top:10px}.actions button{flex:1}
+.search{margin-bottom:12px}.search input{width:100%;min-height:45px;border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:16px;background:var(--surface)}
+.notice{background:#f0f3ec;color:#657768;border:1px solid #d8c69a;border-radius:13px;padding:12px;font-size:13px;line-height:1.5;margin-bottom:12px}
+.calc{background:#f0f3ec;border:1px solid #e7eadf;border-radius:14px;padding:13px;margin:8px 0 13px}.calc .row{margin:5px 0;font-size:13px}.calc strong{font-size:17px}
+.bottom-nav{position:fixed;z-index:30;bottom:0;left:50%;transform:translateX(-50%);width:min(760px,100%);display:flex;overflow-x:auto;background:rgba(255,250,241,.97);backdrop-filter:blur(15px);border-top:1px solid var(--line);padding:7px 5px calc(7px + env(safe-area-inset-bottom));gap:2px;box-shadow:0 -7px 24px #243b320d}
+.navbtn{flex:1;min-width:61px;border:0;background:transparent;color:#87958a;border-radius:12px;padding:7px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:750;white-space:nowrap}.navbtn span:first-child{font-size:19px;line-height:1}.navbtn.active{color:var(--blue);background:var(--soft)}
+.empty{text-align:center;padding:26px 12px;color:var(--muted);font-size:13px}
+.divider{height:1px;background:var(--line);margin:13px 0}.pill{border-radius:30px;padding:5px 9px;background:#f0f3ec;color:#657768;font-size:11px;font-weight:800}
+.toast{position:fixed;z-index:60;bottom:calc(95px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#243b32;color:#fffdf7;padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:13px;max-width:90%;display:none}
+@media(min-width:600px){main{padding:22px}.metrics{grid-template-columns:repeat(4,1fr)}.bottom-nav{border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:16px 16px 0 0}.page-head h2{font-size:25px}}
+@media(max-width:380px){.form-grid{grid-template-columns:1fr}.navbtn{min-width:54px;font-size:9px}.navbtn span:first-child{font-size:18px}}
+
+/* Six selectable app themes */
+body[data-theme="ocean"]{--bg:#edf4f8;--surface:#ffffff;--ink:#183448;--muted:#688091;--line:#d5e3eb;--blue:#28749a;--blue2:#1e5d7d;--soft:#dceef6;--green:#43836e;--red:#c46b62;--amber:#c18b42}
+body[data-theme="terracotta"]{--bg:#f7eee8;--surface:#fffaf5;--ink:#493027;--muted:#92796d;--line:#ead8cb;--blue:#a85e43;--blue2:#874833;--soft:#f2dfd2;--green:#66836a;--red:#b75e50;--amber:#c18b42}
+body[data-theme="lavender"]{--bg:#f2eff8;--surface:#fffefe;--ink:#352d4b;--muted:#817995;--line:#e0daed;--blue:#7863a8;--blue2:#5d4b8a;--soft:#e9e2f5;--green:#648b7a;--red:#bd7180;--amber:#bd9653}
+body[data-theme="rose"]{--bg:#f8eff1;--surface:#fffdfd;--ink:#472d38;--muted:#927985;--line:#ead9df;--blue:#b45e78;--blue2:#91465f;--soft:#f5e1e8;--green:#638674;--red:#c36a66;--amber:#c29a58}
+body[data-theme="midnight"]{--bg:#202a35;--surface:#2c3947;--ink:#f2f5f7;--muted:#b2c0cb;--line:#455565;--blue:#78a9d0;--blue2:#5b8db7;--soft:#394c5e;--green:#7db69a;--red:#e08a83;--amber:#e0b66d}
+body[data-theme="ocean"] header,body[data-theme="ocean"] .bottom-nav{background:rgba(247,252,255,.96)}
+body[data-theme="terracotta"] header,body[data-theme="terracotta"] .bottom-nav{background:rgba(255,248,242,.96)}
+body[data-theme="lavender"] header,body[data-theme="lavender"] .bottom-nav{background:rgba(250,248,255,.96)}
+body[data-theme="rose"] header,body[data-theme="rose"] .bottom-nav{background:rgba(255,249,251,.96)}
+body[data-theme="midnight"] header,body[data-theme="midnight"] .bottom-nav{background:rgba(36,48,61,.96)}
+body[data-theme="midnight"] .field label,body[data-theme="midnight"] .navbtn{color:var(--muted)}
+body[data-theme="midnight"] .field input,body[data-theme="midnight"] .field select,body[data-theme="midnight"] .field textarea,body[data-theme="midnight"] .search input{border-color:var(--line);background:#24313e;color:var(--ink)}
+body[data-theme="midnight"] .notice,body[data-theme="midnight"] .calc,body[data-theme="midnight"] .pill{background:#354555;color:#d6e0e8;border-color:var(--line)}
+body[data-theme="midnight"] .secondary{color:#e1edf5}
+.theme-select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 12px;font-size:16px}
+
+
+/* Samsung / Android phone usability improvements */
+html{scroll-behavior:smooth;overscroll-behavior-y:contain}
+body{width:100%;overflow-x:hidden;touch-action:pan-y}
+button,.btn,.navbtn,select{touch-action:manipulation}
+@media(max-width:600px){
+  body{max-width:100%;font-size:16px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  header{padding-left:13px;padding-right:13px;gap:8px}
+  .logo{width:39px;height:39px;border-radius:13px}
+  .brand{gap:9px}.brand h1{font-size:16px}.brand small{font-size:11px;max-width:175px}
+  main{padding:14px 12px 22px}
+  .page-head{margin:3px 1px 13px;align-items:center}
+  .page-head h2{font-size:21px;line-height:1.2}
+  .page-head p{font-size:13px;line-height:1.4}
+  .card{padding:14px;border-radius:16px;margin-bottom:11px}
+  .card h3{font-size:16px;margin-bottom:12px}
+  .form-grid{grid-template-columns:1fr;gap:0}
+  .field{margin-bottom:13px}
+  .field label{font-size:13px;margin-bottom:7px}
+  .field input,.field select,.field textarea,.search input,.theme-select{min-height:50px;font-size:16px;border-radius:13px;padding:12px}
+  .field textarea{min-height:88px}
+  .btn{min-height:50px;padding:13px 15px;font-size:15px;border-radius:13px}
+  .btn.small{min-height:42px;padding:9px 10px}
+  .fabric-item,.record{padding:13px;border-radius:13px}
+  .fabric-item .name{font-size:15px;overflow-wrap:anywhere}
+  .price{font-size:16px}
+  .actions{gap:9px}.actions button{min-height:43px}
+  .metrics{gap:9px}.metric{padding:12px;border-radius:14px}.metric .lbl{font-size:11px;line-height:1.35}.metric strong{font-size:clamp(15px,4.2vw,19px)}
+  .bottom-nav{width:100%;left:0;transform:none;gap:1px;padding:6px 3px calc(7px + env(safe-area-inset-bottom));}
+  .navbtn{flex:1 1 0;min-width:0;padding:8px 1px 6px;gap:4px;font-size:10px;border-radius:10px;}
+  .navbtn span:first-child{font-size:19px}
+  .navbtn span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom));font-size:14px}
+  .notice,.hint{font-size:13px;line-height:1.55}
+  .calc{padding:12px}
+}
+@media(max-width:360px){
+  .brand small{max-width:135px}
+  .navbtn{font-size:9px}
+  .navbtn span:first-child{font-size:17px}
+  main{padding-left:10px;padding-right:10px}
+  .metrics{gap:7px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  header{position:relative}
+  .bottom-nav{position:sticky;bottom:0}
+}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">🧵</div><div><h1>Fabric Shop Tracker</h1><small id="shop-caption">Your business at a glance</small></div></div>
+ <div class="header-actions"><button class="lang" id="lang-toggle" type="button">አማ</button></div>
+</header>
+<main>
+<section class="page active" id="page-dashboard">
+ <div class="page-head"><div><h2 data-i="dashboard">Dashboard</h2><p data-i="overview">Your business overview</p></div><span class="pill" id="today-label"></span></div>
+ <div class="metrics">
+  <div class="metric blue"><div class="ico">📦</div><div class="lbl" data-i="delivered">Total deliveries</div><strong id="m-delivered">Birr 0.00</strong></div>
+  <div class="metric red"><div class="ico">🧾</div><div class="lbl" data-i="owed">Owed to supplier</div><strong id="m-owed">Birr 0.00</strong></div>
+ </div>
+ <div class="card"><h3 data-i="financialSummary">Financial summary</h3>
+  <div class="row"><span class="muted" data-i="deliveredValue">Delivered value</span><strong id="sum-del">Birr 0.00</strong></div><div class="divider"></div>
+  <div class="row"><span class="muted" data-i="paid">Payments made</span><strong id="sum-paid">Birr 0.00</strong></div><div class="divider"></div>
+  <div class="row"><span data-i="remaining">Remaining balance</span><strong id="sum-owe" style="color:var(--red)">Birr 0.00</strong></div><div class="divider"></div>
+ </div>
+ <div class="card"><h3 data-i="quickActions">Quick actions</h3><div class="form-grid">
+  <button class="btn primary" onclick="showPage('delivery')" data-i="newDelivery">+ New delivery</button>
+  <button class="btn secondary" onclick="showPage('fabrics')" data-i="manageFabrics">Manage fabrics</button>
+ </div></div>
+</section>
+
+<section class="page" id="page-fabrics">
+ <div class="page-head"><div><h2 data-i="fabrics">Fabrics & prices</h2><p data-i="fabricHint">Manage your fabric names and current prices here.</p></div></div>
+ <div class="card">
+  <h3 id="fabric-form-title" data-i="addFabric">Add a fabric</h3>
+  <input type="hidden" id="fabric-id">
+  <div class="field"><label data-i="fabricName">Fabric name</label><input id="fabric-name" type="text" autocomplete="off" placeholder="e.g. Cotton, Lycra, KT"></div>
+  <div class="field"><label data-i="unitPrice">Price per unit (Birr)</label><input id="fabric-price" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter current price"></div>
+  <button class="btn primary full" id="save-fabric" data-i="saveFabric">Save fabric</button>
+  <button class="btn secondary full" id="cancel-fabric" style="display:none;margin-top:8px" data-i="cancel">Cancel</button>
+ </div>
+ <div class="notice" data-i="fabricNote">Changing a fabric price affects new deliveries only. Previous delivery records keep the price originally recorded.</div>
+ <div class="row" style="margin:0 2px 10px"><strong data-i="savedFabrics">Saved fabrics</strong><span class="pill" id="fabric-count">0</span></div>
+ <div class="search"><input id="fabric-search" type="search" data-ph="searchFabrics" placeholder="Search fabrics"></div>
+ <div class="fabric-list" id="fabric-list"></div>
+</section>
+
+<section class="page" id="page-delivery">
+ <div class="page-head"><div><h2 data-i="newDeliveryTitle">Record delivery</h2><p data-i="deliverySubtitle">Record fabric received from your supplier.</p></div></div>
+ <div class="card">
+  <div class="form-grid">
+   <div class="field"><label data-i="date">Date</label><input type="date" id="d-date"></div>
+   <div class="field"><label data-i="unit">Unit</label><select id="d-unit"><option value="meter">Meter</option><option value="kg">Kg</option><option value="piece">Piece</option></select></div>
+  </div>
+  <div class="field"><label data-i="selectFabric">Select saved fabric</label><select id="d-fabric"><option value="" data-i="chooseFabric">Choose a fabric</option></select></div>
+  <div class="notice" data-i="deliveryPriceNote">The saved fabric price is filled automatically. To change a price, use the Fabrics section.</div>
+  <div class="field"><label data-i="fabricItemName">Delivery / item name</label><input id="d-item" type="text" placeholder="Fabric name"></div>
+  <div class="form-grid">
+   <div class="field"><label data-i="rolls">Number of rolls</label><input id="d-rolls" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+   <div class="field"><label data-i="perRoll">Quantity per roll</label><input id="d-per" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+  </div>
+  <div class="field"><label data-i="costPrice">Cost price per unit (Birr)</label><input id="d-price" type="number" readonly placeholder="Select a fabric"></div>
+  <div class="calc" id="delivery-calc"><div class="row"><span data-i="totalQuantity">Total quantity</span><strong id="dc-qty">0</strong></div><div class="row"><span data-i="totalCost">Total cost</span><strong id="dc-total">Birr 0.00</strong></div></div>
+  <div class="field"><label data-i="notes">Notes (optional)</label><textarea id="d-notes"></textarea></div>
+  <button class="btn primary full" id="add-delivery" data-i="saveDelivery">Save delivery</button>
+ </div>
+ <div class="card"><h3 data-i="recentDeliveries">Recent deliveries</h3><div id="recent-deliveries" class="record-list"></div></div>
+</section>
+
+
+<section class="page" id="page-payments">
+ <div class="page-head"><div><h2 data-i="payments">Payments</h2><p data-i="paymentSubtitle">Record payments to your supplier.</p></div></div>
+ <div class="card">
+  <div class="row"><span data-i="deliveredValue">Delivered value</span><strong id="p-delivered">Birr 0.00</strong></div><div class="divider"></div><div class="row"><span data-i="paid">Payments made</span><strong id="p-paid">Birr 0.00</strong></div><div class="divider"></div><div class="row"><strong data-i="remaining">Remaining balance</strong><strong id="p-remaining" style="color:var(--red)">Birr 0.00</strong></div>
+ </div>
+ <div class="card">
+  <div class="form-grid"><div class="field"><label data-i="date">Date</label><input type="date" id="p-date"></div><div class="field"><label data-i="method">Payment method</label><select id="p-method"><option>CBE</option><option>BOA</option><option>Awash</option><option>Cash</option><option>Other</option></select></div></div>
+  <div class="field"><label data-i="amount">Amount (Birr)</label><input id="p-amount" type="number" inputmode="decimal" min="0" step="any"></div>
+  <div class="field"><label data-i="notes">Notes (optional)</label><textarea id="p-notes"></textarea></div>
+  <button class="btn primary full" id="add-payment" data-i="savePayment">Save payment</button>
+ </div>
+</section>
+
+<section class="page" id="page-records">
+ <div class="page-head"><div><h2 data-i="records">Records</h2><p data-i="recordsSubtitle">Review recent business activity.</p></div></div>
+ <div class="form-grid" style="margin-bottom:12px"><button class="btn secondary" id="show-record-del" data-i="deliveries">Deliveries</button><button class="btn secondary" id="show-record-pay" data-i="payments">Payments</button><button class="btn secondary" id="show-record-all" data-i="allRecords">All records</button></div>
+ <div id="records-list" class="record-list"></div>
+</section>
+
+<section class="page" id="page-settings">
+ <div class="page-head"><div><h2 data-i="settings">Settings & backup</h2><p data-i="settingsSubtitle">Protect your business information.</p></div></div>
+ <div class="card">
+  <h3 data-i="themeTitle">Choose your app theme</h3>
+  <div class="field"><label data-i="themeLabel">App colour theme</label>
+   <select id="theme-select" class="theme-select">
+    <option value="forest">Forest & Sage</option><option value="ocean">Ocean Blue</option><option value="terracotta">Terracotta</option><option value="lavender">Soft Lavender</option><option value="rose">Rose Blush</option><option value="midnight">Midnight</option>
+   </select>
+  </div>
+  <p class="hint" data-i="themeNote">Choose a colour style. Your choice is saved on this device.</p>
+ </div>
+ <div class="card">
+  <h3 data-i="shopDetails">Shop details</h3>
+  <div class="field"><label data-i="shopName">Shop name</label><input id="shop-name" type="text"></div>
+  <div class="field"><label data-i="ownerName">Owner name</label><input id="owner-name" type="text"></div>
+  <button class="btn primary full" id="save-shop" data-i="saveDetails">Save details</button>
+ </div>
+ <div class="card">
+  <h3 data-i="backup">Backup & restore</h3>
+  <button class="btn primary full" id="export-data" data-i="exportBackup">Export backup (JSON)</button>
+  <button class="btn secondary full" id="import-trigger" style="margin-top:9px" data-i="importBackup">Import backup (JSON)</button>
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+  <p class="hint" data-i="backupNote">Export a backup regularly and keep it somewhere safe. Import replaces the current records, so make a backup first.</p>
+ </div>
+ <div class="card">
+  <h3 data-i="storageInfo">Data protection</h3>
+  <p class="hint" data-i="storageNote">This app stores data in this browser on this device. Export a backup before changing devices, clearing browser data, or replacing the app.</p>
+  <div class="row"><span class="muted" data-i="deliveryCount">Delivery records</span><strong id="count-del">0</strong></div><div class="row" style="margin-top:8px"><span class="muted" data-i="paymentCount">Payment records</span><strong id="count-pay">0</strong></div>
+ </div>
+</section>
+</main>
+
+<nav class="bottom-nav">
+ <button class="navbtn active" data-page="dashboard"><span>⌂</span><span data-i="dashboard">Home</span></button>
+ <button class="navbtn" data-page="delivery"><span>📦</span><span data-i="delivery">Delivery</span></button>
+ <button class="navbtn" data-page="fabrics"><span>🧵</span><span data-i="fabrics">Fabrics</span></button>
+ <button class="navbtn" data-page="payments"><span>💳</span><span data-i="payments">Payments</span></button>
+ <button class="navbtn" data-page="records"><span>📋</span><span data-i="records">Records</span></button>
+ <button class="navbtn" data-page="settings"><span>⚙️</span><span data-i="settings">Settings</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const KEYS={shop:'fs_shop',owner:'fs_owner',del:'fs_del',sal:'fs_sal',pay:'fs_pay',materials:'fs_materials',lang:'fs_lang'};
+const DEFAULT_MATERIALS=[
+{id:1,name:'Lee Streach',price:284},{id:2,name:'KT',price:247},{id:3,name:'DxT Lemut',price:240},{id:4,name:'LW',price:255},{id:5,name:'LW Print',price:270},{id:6,name:'DxT Print Free',price:250},{id:7,name:'DxT Print Lee',price:262},{id:8,name:'Double Face',price:240},{id:9,name:'Double Face Print',price:255},{id:10,name:'Square',price:265},{id:11,name:'FM Print',price:270},{id:20,name:'Streach free',price:270},{id:21,name:'KT print',price:260},{id:22,name:'ModjoIT',price:276},{id:23,name:'Pyjama',price:260}
+];
+const T={
+en:{themeTitle:'Choose your app theme',themeLabel:'App colour theme',themeNote:'Choose a colour style. Your choice is saved on this device.',dashboard:'Dashboard',overview:'Your business overview',delivered:'Total deliveries',owed:'Owed to supplier',sales:'Sales revenue',profit:'Sales profit',financialSummary:'Financial summary',deliveredValue:'Delivered value',paid:'Payments made',remaining:'Remaining balance',salesCost:'Sales cost',quickActions:'Quick actions',newDelivery:'+ New delivery',manageFabrics:'Manage fabrics',fabrics:'Fabrics & prices',fabricHint:'Manage your fabric names and current prices here.',addFabric:'Add a fabric',fabricName:'Fabric name',unitPrice:'Price per unit (Birr)',saveFabric:'Save fabric',cancel:'Cancel',fabricNote:'Changing a fabric price affects new deliveries only. Previous delivery records keep the price originally recorded.',savedFabrics:'Saved fabrics',searchFabrics:'Search fabrics',newDeliveryTitle:'Record delivery',deliverySubtitle:'Record fabric received from your supplier.',date:'Date',unit:'Unit',selectFabric:'Select saved fabric',chooseFabric:'Choose a fabric',deliveryPriceNote:'The saved fabric price is filled automatically. To change a price, use the Fabrics section.',fabricItemName:'Delivery / item name',rolls:'Number of rolls',perRoll:'Quantity per roll',costPrice:'Cost price per unit (Birr)',totalQuantity:'Total quantity',totalCost:'Total cost',notes:'Notes (optional)',saveDelivery:'Save delivery',recentDeliveries:'Recent deliveries',recordSale:'Record a sale',saleSubtitle:'Track revenue and profit.',quantity:'Quantity',costPerUnit:'Cost per unit (Birr)',sellingPrice:'Selling price per unit (Birr)',revenue:'Revenue',customer:'Customer (optional)',saveSale:'Save sale',payments:'Payments',paymentSubtitle:'Record payments to your supplier.',method:'Payment method',amount:'Amount (Birr)',savePayment:'Save payment',records:'Records',recordsSubtitle:'Review recent business activity.',deliveries:'Deliveries',allRecords:'All records',settings:'Settings & backup',settingsSubtitle:'Protect your business information.',shopDetails:'Shop details',shopName:'Shop name',ownerName:'Owner name',saveDetails:'Save details',backup:'Backup & restore',exportBackup:'Export backup (JSON)',importBackup:'Import backup (JSON)',backupNote:'Export a backup regularly and keep it somewhere safe. Import replaces the current records, so make a backup first.',storageInfo:'Data protection',storageNote:'This app stores data in this browser on this device. Export a backup before changing devices, clearing browser data, or replacing the app.',deliveryCount:'Delivery records',salesCount:'Sales records',paymentCount:'Payment records',edit:'Edit',delete:'Delete',emptyFabrics:'No fabrics found. Add your first fabric above.',emptyRecords:'No records yet.',confirmDelete:'Delete this fabric? Past delivery records will remain unchanged.',duplicate:'A fabric with this name already exists.',validFabric:'Enter a fabric name and a valid price.',saved:'Saved successfully.',deleted:'Deleted.',selectFabricFirst:'Please select a saved fabric.',validDelivery:'Enter the fabric name, rolls, quantity per roll and price.',validSale:'Enter valid quantity, cost and selling price.',validPayment:'Enter a valid payment amount.',confirmImport:'Import this backup? It will replace the records currently stored in this browser.',invalidBackup:'This backup file is not valid.',backupDone:'Backup exported.',importDone:'Backup imported.',shopSaved:'Shop details saved.',choose:'Choose',delivery:'Delivery',settingsTab:'Settings',sale:'Sale',payment:'Payment'},
+am:{themeTitle:'የመተግበሪያውን ቀለም ይምረጡ',themeLabel:'የመተግበሪያ ቀለም',themeNote:'የሚወዱትን ቀለም ይምረጡ። ምርጫዎ በዚህ መሳሪያ ይቀመጣል።',dashboard:'ዳሽቦርድ',overview:'የንግድዎ አጠቃላይ ሁኔታ',delivered:'ጠቅላላ የተቀበሉት ጨርቅ',owed:'ለአቅራቢ የሚቀር ዕዳ',sales:'የሽያጭ ገቢ',profit:'የሽያጭ ትርፍ',financialSummary:'የገንዘብ ማጠቃለያ',deliveredValue:'የተቀበሉት ዋጋ',paid:'የተከፈለ ገንዘብ',remaining:'ቀሪ ሂሳብ',salesCost:'የሽያጭ ወጪ',quickActions:'ፈጣን አገልግሎቶች',newDelivery:'+ አዲስ ጭነት',manageFabrics:'ጨርቆችን አስተዳድር',fabrics:'ጨርቆች እና ዋጋዎች',fabricHint:'የጨርቅ ስሞችንና የአሁኑን ዋጋ እዚህ ያስተዳድሩ።',addFabric:'ጨርቅ ጨምር',fabricName:'የጨርቅ ስም',unitPrice:'የአንድ መለኪያ ዋጋ (ብር)',saveFabric:'ጨርቁን አስቀምጥ',cancel:'ሰርዝ',fabricNote:'የጨርቅ ዋጋ ሲቀየር አዲስ ጭነቶችን ብቻ ይነካል። የቀድሞ ጭነቶች ዋጋ አይቀየርም።',savedFabrics:'የተመዘገቡ ጨርቆች',searchFabrics:'ጨርቅ ፈልግ',newDeliveryTitle:'ጭነት መመዝገብ',deliverySubtitle:'ከአቅራቢ የተቀበሉትን ጨርቅ ይመዝግቡ።',date:'ቀን',unit:'መለኪያ',selectFabric:'የተመዘገበ ጨርቅ ይምረጡ',chooseFabric:'ጨርቅ ይምረጡ',deliveryPriceNote:'የተመዘገበው ዋጋ በራስ-ሰር ይሞላል። ዋጋ ለመቀየር ወደ ጨርቆች ክፍል ይሂዱ።',fabricItemName:'የጭነት / ዕቃ ስም',rolls:'የጥቅል ብዛት',perRoll:'በአንድ ጥቅል ያለ መጠን',costPrice:'የአንድ መለኪያ ዋጋ (ብር)',totalQuantity:'ጠቅላላ መጠን',totalCost:'ጠቅላላ ወጪ',notes:'ማስታወሻ (አማራጭ)',saveDelivery:'ጭነት አስቀምጥ',recentDeliveries:'የቅርብ ጭነቶች',recordSale:'ሽያጭ መመዝገብ',saleSubtitle:'ገቢና ትርፍ ይከታተሉ።',quantity:'መጠን',costPerUnit:'የአንድ መለኪያ ወጪ (ብር)',sellingPrice:'የሽያጭ ዋጋ በመለኪያ (ብር)',revenue:'ገቢ',customer:'ደንበኛ (አማራጭ)',saveSale:'ሽያጭ አስቀምጥ',payments:'ክፍያዎች',paymentSubtitle:'ለአቅራቢዎ የሚፈጽሙትን ክፍያ ይመዝግቡ።',method:'የክፍያ ዘዴ',amount:'መጠን (ብር)',savePayment:'ክፍያ አስቀምጥ',records:'መዝገቦች',recordsSubtitle:'የቅርብ ጊዜ የንግድ እንቅስቃሴዎችን ይመልከቱ።',deliveries:'ጭነቶች',allRecords:'ሁሉም መዝገቦች',settings:'ቅንብሮች እና ባክአፕ',settingsSubtitle:'የንግድዎን መረጃ ይጠብቁ።',shopDetails:'የሱቅ መረጃ',shopName:'የሱቅ ስም',ownerName:'የባለቤት ስም',saveDetails:'መረጃ አስቀምጥ',backup:'ባክአፕ እና መመለስ',exportBackup:'ባክአፕ አውጣ (JSON)',importBackup:'ባክአፕ አስገባ (JSON)',backupNote:'ባክአፕን በየጊዜው አውጥተው በደህና ያስቀምጡ። ኢምፖርት አሁን ያሉትን መዝገቦች ይተካል።',storageInfo:'የመረጃ ጥበቃ',storageNote:'መተግበሪያው መረጃን በዚህ መሳሪያ አሳሽ ውስጥ ያስቀምጣል። መሳሪያ ከመቀየር፣ የአሳሽ መረጃ ከማጥፋት ወይም መተግበሪያውን ከመተካት በፊት ባክአፕ ያውጡ።',deliveryCount:'የጭነት መዝገቦች',salesCount:'የሽያጭ መዝገቦች',paymentCount:'የክፍያ መዝገቦች',edit:'አስተካክል',delete:'ሰርዝ',emptyFabrics:'ጨርቅ አልተገኘም። ከላይ ያክሉ።',emptyRecords:'ገና መዝገብ የለም።',confirmDelete:'ይህን ጨርቅ ይሰርዙ? የቀድሞ ጭነቶች አይቀየሩም።',duplicate:'ይህ የጨርቅ ስም አስቀድሞ አለ።',validFabric:'የጨርቅ ስምና ትክክለኛ ዋጋ ያስገቡ።',saved:'በትክክል ተቀምጧል።',deleted:'ተሰርዟል።',selectFabricFirst:'እባክዎ የተመዘገበ ጨርቅ ይምረጡ።',validDelivery:'የጨርቅ ስም፣ ጥቅል፣ መጠንና ዋጋ ያስገቡ።',validSale:'ትክክለኛ መጠን፣ ወጪና የሽያጭ ዋጋ ያስገቡ።',validPayment:'ትክክለኛ የክፍያ መጠን ያስገቡ።',confirmImport:'ይህን ባክአፕ ያስገቡ? በዚህ አሳሽ ያሉትን መዝገቦች ይተካል።',invalidBackup:'የባክአፕ ፋይሉ ትክክል አይደለም።',backupDone:'ባክአፕ ወጥቷል።',importDone:'ባክአፕ ገብቷል።',shopSaved:'የሱቅ መረጃ ተቀምጧል።',choose:'ይምረጡ',delivery:'ጭነት',settingsTab:'ቅንብሮች',sale:'ሽያጭ',payment:'ክፍያ'}
+};
+let lang=localStorage.getItem(KEYS.lang)||'en';
+const THEMES=['forest','ocean','terracotta','lavender','rose','midnight'];
+function applyTheme(name){const theme=THEMES.includes(name)?name:'forest';document.body.dataset.theme=theme;const picker=document.getElementById('theme-select');if(picker)picker.value=theme;localStorage.setItem('fs_theme',theme)}
+
+let deliveries=read(KEYS.del,[]),sales=read(KEYS.sal,[]),payments=read(KEYS.pay,[]);
+let materials=read(KEYS.materials,null)||DEFAULT_MATERIALS.map(x=>({...x}));
+/* Give legacy fabrics unique IDs: the supplied backup contains repeated ID 20 values. */
+(function normalizeFabricIds(){
+ const used=new Set(); let next=Math.max(0,...materials.map(m=>Number(m.id)||0))+1;
+ materials=materials.map(m=>{let id=Number(m.id);if(!Number.isFinite(id)||used.has(id)){while(used.has(next))next++;id=next++;}used.add(id);return {...m,id};});
+})();
+let recordMode='all';
+function read(k,fallback){try{const v=localStorage.getItem(k);return v===null?fallback:JSON.parse(v)}catch(e){return fallback}}
+function saveAll(){localStorage.setItem(KEYS.del,JSON.stringify(deliveries));localStorage.setItem(KEYS.sal,JSON.stringify(sales));localStorage.setItem(KEYS.pay,JSON.stringify(payments));localStorage.setItem(KEYS.materials,JSON.stringify(materials))}
+function tr(k){return (T[lang]&&T[lang][k])||T.en[k]||k}
+function money(n){return 'Birr '+(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function num(id){return Number(document.getElementById(id).value)||0}
+function val(id){return document.getElementById(id).value.trim()}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2600)}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function applyLanguage(){
+ document.documentElement.lang=lang==='am'?'am':'en';
+ document.querySelectorAll('[data-i]').forEach(el=>{const k=el.getAttribute('data-i');if(T[lang][k])el.textContent=T[lang][k]});
+ document.querySelectorAll('[data-ph]').forEach(el=>{const k=el.getAttribute('data-ph');if(T[lang][k])el.placeholder=T[lang][k]});
+ document.getElementById('lang-toggle').textContent=lang==='en'?'አማ':'English';
+ document.getElementById('shop-caption').textContent=localStorage.getItem(KEYS.shop)|| (lang==='en'?'Your business at a glance':'የንግድዎ አጠቃላይ ሁኔታ');
+ renderFabrics();renderRecords();renderDashboard();
+}
+function showPage(name){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById('page-'+name).classList.add('active');
+ document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+ if(name==='fabrics')renderFabrics();if(name==='records')renderRecords();if(name==='dashboard')renderDashboard();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+window.showPage=showPage;
+function renderFabrics(){
+ const list=document.getElementById('fabric-list'),q=val('fabric-search').toLowerCase();
+ const items=materials.filter(m=>m.name.toLowerCase().includes(q));
+ document.getElementById('fabric-count').textContent=materials.length;
+ if(!items.length){list.innerHTML='<div class="empty">'+safe(tr('emptyFabrics'))+'</div>';renderFabricOptions();return}
+ list.innerHTML=items.map(m=>`<div class="fabric-item"><div class="row"><div class="name">${safe(m.name)}</div><div class="price">${money(m.price)}</div></div><div class="actions"><button class="btn secondary small" data-edit="${m.id}">${safe(tr('edit'))}</button><button class="btn danger small" data-delete="${m.id}">${safe(tr('delete'))}</button></div></div>`).join('');
+ list.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editFabric(Number(b.dataset.edit)));
+ list.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteFabric(Number(b.dataset.delete)));
+ renderFabricOptions();
+}
+function renderFabricOptions(){
+ const sel=document.getElementById('d-fabric'),old=sel.value;
+ sel.innerHTML='<option value="">'+safe(tr('chooseFabric'))+'</option>'+materials.map(m=>`<option value="${m.id}">${safe(m.name)} — ${safe(money(m.price))}</option>`).join('');
+ if(materials.some(m=>String(m.id)===old))sel.value=old;
+}
+function editFabric(id){const m=materials.find(x=>x.id===id);if(!m)return;document.getElementById('fabric-id').value=m.id;document.getElementById('fabric-name').value=m.name;document.getElementById('fabric-price').value=m.price;document.getElementById('fabric-form-title').textContent=lang==='en'?'Edit fabric':'ጨርቅ አስተካክል';document.getElementById('save-fabric').textContent=lang==='en'?'Update fabric':'ጨርቅ አዘምን';document.getElementById('cancel-fabric').style.display='block';document.getElementById('fabric-name').focus();window.scrollTo({top:0,behavior:'smooth'})}
+function resetFabricForm(){document.getElementById('fabric-id').value='';document.getElementById('fabric-name').value='';document.getElementById('fabric-price').value='';document.getElementById('fabric-form-title').textContent=tr('addFabric');document.getElementById('save-fabric').textContent=tr('saveFabric');document.getElementById('cancel-fabric').style.display='none'}
+function deleteFabric(id){const m=materials.find(x=>x.id===id);if(!m)return;if(!confirm(tr('confirmDelete')))return;materials=materials.filter(x=>x.id!==id);saveAll();renderFabrics();toast(tr('deleted'))}
+document.getElementById('save-fabric').onclick=()=>{
+ const id=val('fabric-id'),name=val('fabric-name'),price=num('fabric-price');
+ if(!name||price<=0){toast(tr('validFabric'));return}
+ if(materials.some(m=>m.name.toLowerCase()===name.toLowerCase()&&String(m.id)!==id)){toast(tr('duplicate'));return}
+ if(id){const m=materials.find(x=>String(x.id)===id);if(m){m.name=name;m.price=price}}
+ else{const next=Math.max(0,...materials.map(m=>Number(m.id)||0))+1;materials.push({id:next,name,price})}
+ saveAll();resetFabricForm();renderFabrics();toast(tr('saved'))
+};
+document.getElementById('cancel-fabric').onclick=resetFabricForm;
+document.getElementById('fabric-search').addEventListener('input',renderFabrics);
+document.getElementById('d-fabric').onchange=()=>{
+ const m=materials.find(x=>String(x.id)===document.getElementById('d-fabric').value);
+ document.getElementById('d-price').value=m?m.price:'';
+ if(m&&!val('d-item'))document.getElementById('d-item').value=m.name;
+ updateDeliveryCalc();
+};
+function updateDeliveryCalc(){const qty=num('d-rolls')*num('d-per'),total=qty*num('d-price');document.getElementById('dc-qty').textContent=qty.toLocaleString('en-US',{maximumFractionDigits:2});document.getElementById('dc-total').textContent=money(total)}
+['d-rolls','d-per'].forEach(id=>document.getElementById(id).addEventListener('input',updateDeliveryCalc));
+document.getElementById('add-delivery').onclick=()=>{
+ const mat=materials.find(x=>String(x.id)===document.getElementById('d-fabric').value);
+ const item=val('d-item'),rolls=num('d-rolls'),per=num('d-per'),price=num('d-price'),unit=document.getElementById('d-unit').value;
+ if(!mat){toast(tr('selectFabricFirst'));return}
+ if(!item||rolls<=0||per<=0||price<=0){toast(tr('validDelivery'));return}
+ const qty=rolls*per,totalCost=qty*price;
+ deliveries.unshift({id:Date.now(),date:val('d-date')||today(),item,unit,rolls,per,price,qty,totalCost,material:mat.name,notes:val('d-notes')});
+ saveAll();['d-item','d-rolls','d-per','d-notes'].forEach(id=>document.getElementById(id).value='');document.getElementById('d-fabric').value='';document.getElementById('d-price').value='';updateDeliveryCalc();renderDashboard();renderRecentDeliveries();toast(tr('saved'));
+};
+document.getElementById('add-payment').onclick=()=>{
+ const amount=num('p-amount');if(amount<=0){toast(tr('validPayment'));return}
+ payments.unshift({id:Date.now(),date:val('p-date')||today(),amount,method:document.getElementById('p-method').value,notes:val('p-notes')});
+ saveAll();document.getElementById('p-amount').value='';document.getElementById('p-notes').value='';renderDashboard();toast(tr('saved'))
+};
+function renderDashboard(){
+ const delivered=deliveries.reduce((s,d)=>s+(Number(d.totalCost)||0),0),paid=payments.reduce((s,p)=>s+(Number(p.amount)||0),0),owed=delivered-paid;
+ [['m-delivered',money(delivered)],['m-owed',money(owed)],['sum-del',money(delivered)],['sum-paid',money(paid)],['sum-owe',money(owed)],['p-delivered',money(delivered)],['p-paid',money(paid)],['p-remaining',money(owed)],['count-del',deliveries.length],['count-pay',payments.length]].forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v});
+ document.getElementById('today-label').textContent=today();
+}
+function renderRecentDeliveries(){
+ const el=document.getElementById('recent-deliveries'),items=deliveries.slice(0,5);
+ el.innerHTML=items.length?items.map(d=>`<div class="record"><div class="row"><strong>${safe(d.material||d.item)}</strong><strong>${money(d.totalCost)}</strong></div><div class="hint">${safe(d.date)} · ${safe(d.rolls)} rolls · ${safe(d.qty)} ${safe(d.unit)}</div></div>`).join(''):'<div class="empty">'+safe(tr('emptyRecords'))+'</div>';
+}
+function renderRecords(){
+ const el=document.getElementById('records-list');let items=[];
+ if(recordMode==='all'||recordMode==='del')items=items.concat(deliveries.map(x=>({...x,_type:'del',_amount:x.totalCost})));
+ if(recordMode==='all'||recordMode==='pay')items=items.concat(payments.map(x=>({...x,_type:'pay',_amount:x.amount})));
+ items.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(Number(b.id)||0)-(Number(a.id)||0));
+ el.innerHTML=items.length?items.slice(0,100).map(x=>{const title=x._type==='del'?(x.material||x.item):(lang==='en'?'Supplier payment':'ለአቅራቢ ክፍያ');const type=x._type==='del'?tr('delivery'):tr('payment');return `<div class="record"><div class="row"><strong>${safe(title)}</strong><strong>${money(x._amount)}</strong></div><div class="hint">${safe(type)} · ${safe(x.date||'')}</div></div>`}).join(''):'<div class="empty">'+safe(tr('emptyRecords'))+'</div>';
+}
+[['show-record-del','del'],['show-record-pay','pay'],['show-record-all','all']].forEach(([id,mode])=>document.getElementById(id).onclick=()=>{recordMode=mode;renderRecords()});
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.getElementById('lang-toggle').onclick=()=>{lang=lang==='en'?'am':'en';localStorage.setItem(KEYS.lang,lang);applyLanguage()};
+document.getElementById('theme-select').onchange=e=>applyTheme(e.target.value);
+document.getElementById('save-shop').onclick=()=>{localStorage.setItem(KEYS.shop,val('shop-name'));localStorage.setItem(KEYS.owner,val('owner-name'));document.getElementById('shop-caption').textContent=val('shop-name')||tr('overview');toast(tr('shopSaved'))};
+document.getElementById('export-data').onclick=()=>{
+ const data={version:2,exportDate:new Date().toISOString(),deliveries,sales,payments,materials};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='fabric-shop-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(tr('backupDone'))
+};
+document.getElementById('import-trigger').onclick=()=>document.getElementById('import-file').click();
+document.getElementById('import-file').onchange=function(){
+ const file=this.files&&this.files[0];if(!file)return;const reader=new FileReader();
+ reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.deliveries)||!Array.isArray(d.payments))throw new Error('bad');if(!confirm(tr('confirmImport')))return;deliveries=d.deliveries;if(Array.isArray(d.sales))sales=d.sales;payments=d.payments;if(Array.isArray(d.materials))materials=d.materials;saveAll();renderFabrics();renderDashboard();renderRecords();renderRecentDeliveries();toast(tr('importDone'))}catch(e){toast(tr('invalidBackup'))}};
+ reader.readAsText(file);this.value='';
+};
+function init(){
+ applyTheme(localStorage.getItem('fs_theme')||'forest');
+ const t=today();['d-date','p-date'].forEach(id=>document.getElementById(id).value=t);
+ document.getElementById('shop-name').value=localStorage.getItem(KEYS.shop)||'';
+ document.getElementById('owner-name').value=localStorage.getItem(KEYS.owner)||'';
+ document.getElementById('shop-caption').textContent=localStorage.getItem(KEYS.shop)||(lang==='en'?'Your business at a glance':'የንግድዎ አጠቃላይ ሁኔታ');
+ renderFabrics();renderFabricOptions();renderDashboard();renderRecentDeliveries();applyLanguage();
+}
+init();
+})();
+</script>
+</body>
+</html>
