@@ -469,8 +469,8 @@ function openPrintPdf(title,bodyHtml,payload){
 }
 function backupPayload(){return {format:'YAKOB_FABRIC_BACKUP_V1',version:3,exportDate:new Date().toISOString(),shop:localStorage.getItem(KEYS.shop)||'',owner:localStorage.getItem(KEYS.owner)||'',deliveries,sales,payments,materials}}
 function reportRowsTable(rows,type){
- const isDel=type==='del',head=isDel?(lang==='en'?['Date','Fabric','Quantity','Unit','Rolls','Unit price','Total']:['ቀን','ጨርቅ','መጠን','መለኪያ','ጥቅል','የአንድ ዋጋ','ጠቅላላ']):(lang==='en'?['Date','Method','Amount','Notes']:['ቀን','ዘዴ','መጠን','ማስታወሻ']);
- const body=rows.map(x=>isDel?'<tr><td>'+safe(x.date||'')+'</td><td>'+safe(x.material||x.item||'')+'</td><td>'+fmt(x.qty)+'</td><td>'+safe(x.unit||'meter')+'</td><td>'+fmt(x.rolls)+'</td><td>'+money(x.price)+'</td><td>'+money(x.totalCost)+'</td></tr>':'<tr><td>'+safe(x.date||'')+'</td><td>'+safe(x.method||'')+'</td><td>'+money(x.amount)+'</td><td>'+safe(x.notes||'')+'</td></tr>').join('');
+ const isDel=type==='del',head=isDel?(lang==='en'?['Date','Fabric','Rolls','Qty / roll','Total quantity','Unit','Unit price','Total cost','Notes']:['ቀን','ጨርቅ','ጥቅል','በጥቅል መጠን','ጠቅላላ መጠን','መለኪያ','የአንድ ዋጋ','ጠቅላላ ወጪ','ማስታወሻ']):(lang==='en'?['Date','Payment method','Amount','Notes']:['ቀን','የክፍያ ዘዴ','መጠን','ማስታወሻ']);
+ const body=rows.map(x=>isDel?'<tr><td>'+safe(x.date||'')+'</td><td>'+safe(x.material||x.item||'')+'</td><td>'+fmt(x.rolls)+'</td><td>'+fmt(x.per)+'</td><td>'+fmt(x.qty)+'</td><td>'+safe(x.unit||'meter')+'</td><td>'+money(x.price)+'</td><td>'+money(x.totalCost)+'</td><td>'+safe(x.notes||'—')+'</td></tr>':'<tr><td>'+safe(x.date||'')+'</td><td>'+safe(x.method||'')+'</td><td>'+money(x.amount)+'</td><td>'+safe(x.notes||'—')+'</td></tr>').join('');
  return '<table><thead><tr>'+head.map(x=>'<th>'+safe(x)+'</th>').join('')+'</tr></thead><tbody>'+(body||'<tr><td colspan="'+head.length+'">'+(lang==='en'?'No records in this date range':'በዚህ የቀን ክልል መዝገብ የለም')+'</td></tr>')+'</tbody></table>';
 }
 function exportReportPdf(){
@@ -486,7 +486,11 @@ document.getElementById('export-report-pdf').onclick=exportReportPdf;
 document.getElementById('clear-report-dates').onclick=()=>{document.getElementById('report-from').value='';document.getElementById('report-to').value='';renderRecords()};
 document.getElementById('export-data').onclick=()=>{
  const data=backupPayload(),title=lang==='en'?'Yakob Textile — Full Data Backup':'ያኮብ ጨርቃጨርቅ — ሙሉ ባክአፕ';
- const body='<p>'+safe(lang==='en'?'Complete backup created: ':'ሙሉ ባክአፕ የተፈጠረበት ቀን፦ ')+safe(today())+'</p><div class="summary"><div>Deliveries<b>'+deliveries.length+'</b></div><div>Payments<b>'+payments.length+'</b></div><div>Fabrics<b>'+materials.length+'</b></div></div><p>'+safe(lang==='en'?'Keep this PDF safely. To restore, use Import backup (PDF) in Settings.':'ይህን PDF በደህና ያስቀምጡ። ለመመለስ በቅንብሮች ውስጥ PDF ባክአፕ አስገባን ይጠቀሙ።')+'</p>';
+ const dTotal=deliveries.reduce((a,x)=>a+(Number(x.totalCost)||0),0),pTotal=payments.reduce((a,x)=>a+(Number(x.amount)||0),0);
+ const fabricHead=lang==='en'?['Fabric','Current unit price']:['ጨርቅ','የአሁኑ ዋጋ'];
+ const fabricRows=materials.map(m=>'<tr><td>'+safe(m.name)+'</td><td>'+money(m.price)+'</td></tr>').join('');
+ const fabricTable='<table><thead><tr>'+fabricHead.map(x=>'<th>'+safe(x)+'</th>').join('')+'</tr></thead><tbody>'+(fabricRows||'<tr><td colspan="2">—</td></tr>')+'</tbody></table>';
+ const body='<p>'+safe(lang==='en'?'Complete backup created: ':'ሙሉ ባክአፕ የተፈጠረበት ቀን፦ ')+safe(today())+'</p><div class="summary"><div>'+safe(lang==='en'?'Delivery records':'የጭነት መዝገቦች')+'<b>'+deliveries.length+'</b></div><div>'+safe(lang==='en'?'Payment records':'የክፍያ መዝገቦች')+'<b>'+payments.length+'</b></div><div>'+safe(lang==='en'?'Fabric types':'የጨርቅ ዓይነቶች')+'<b>'+materials.length+'</b></div><div>'+safe(lang==='en'?'Delivery total':'ጠቅላላ ጭነት')+'<b>'+money(dTotal)+'</b></div><div>'+safe(lang==='en'?'Payments total':'ጠቅላላ ክፍያ')+'<b>'+money(pTotal)+'</b></div><div>'+safe(lang==='en'?'Outstanding':'ቀሪ ሂሳብ')+'<b>'+money(dTotal-pTotal)+'</b></div></div><h2>'+safe(lang==='en'?'DETAILED DELIVERY RECORDS':'ዝርዝር የጭነት መዝገቦች')+'</h2>'+reportRowsTable(deliveries,'del')+'<h2>'+safe(lang==='en'?'DETAILED PAYMENT RECORDS':'ዝርዝር የክፍያ መዝገቦች')+'</h2>'+reportRowsTable(payments,'pay')+'<h2>'+safe(lang==='en'?'SAVED FABRICS & CURRENT PRICES':'የተመዘገቡ ጨርቆች እና ዋጋዎች')+'</h2>'+fabricTable+'<p>'+safe(lang==='en'?'Keep this PDF safely. To restore all records, use Import backup (PDF) in Settings.':'ይህን PDF በደህና ያስቀምጡ። ሁሉንም መዝገቦች ለመመለስ በቅንብሮች ውስጥ PDF ባክአፕ አስገባን ይጠቀሙ።')+'</p>';
  openPrintPdf(title,body,data);toast(tr('backupDone'));
 };
 document.getElementById('import-trigger').onclick=()=>document.getElementById('import-file').click();
